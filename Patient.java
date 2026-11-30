@@ -84,9 +84,19 @@ public class Patient {
      * Example:  P003    Olivia        sev 5  Chest pain           12 min
      */
     public String toReportString() {
-        // TODO: Feature 2 - build the aligned line with String.format.
-        return toString();
+        long endEpoch;
+
+        if(isDischarged()){
+            endEpoch = dischargedEpoch;
+    }else{
+            endEpoch = Instant.now().toEpochMilli();
     }
+    long minutesWaited = (endEpoch - arrivalEpoch) / 60000;
+    String symptomText = symptoms == null ? "" : symptoms;
+    return String.format("%-6s %-12s sev %d %-22s %d min",
+                         id, name, severity, symptomText, minutesWaited);
+    }
+
 
     // EXTRA CREDIT (optional): priority that rises with wait time (aging).
 }

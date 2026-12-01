@@ -2,12 +2,7 @@
 // File: HospitalQueue.java
 // COSC 2351 Final Project: Hospital Patient Queue Management System
 // =============================
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Objects;
-import java.util.PriorityQueue;
+import java.util.*;
 
 /**
  * The hospital's data:
@@ -95,7 +90,11 @@ public class HospitalQueue {
      */
     public List<Patient> searchByName(String text) {
         List<Patient> results = new ArrayList<>();
-        // TODO: Feature 1
+        for (Patient p : registered) {
+            if (p.getName().toLowerCase().contains(text.toLowerCase())) {
+                results.add(p);
+            }
+        }
         return results;
     }
 
@@ -105,8 +104,13 @@ public class HospitalQueue {
      * WITHOUT removing them from the waiting queue.
      */
     public List<Patient> topThree() {
+
         List<Patient> top = new ArrayList<>();
-        // TODO: Feature 3
+        PriorityQueue <Patient> copyWaiting = new PriorityQueue<>(waiting);
+
+        for (int i = 0; i < 3; i++) {
+            top.add(copyWaiting.poll());
+        }
         return top;
     }
 
@@ -117,8 +121,41 @@ public class HospitalQueue {
      * of counters), and the longest current wait in minutes.
      */
     public void printSummary() {
-        // TODO: Feature 4
-        System.out.println("Queue summary not implemented yet.");
+        System.out.println("The total number of waiting patients is: " + waiting.size());
+        System.out.println("The total number of discharged patients is: " + discharged.size());
+
+        int totalSeverity = 0;
+        int [] severityCounts = new int[5];
+        double currentTime = System.currentTimeMillis();
+        double longestWait = 0;
+
+        if (waiting.size() == 0) {
+            System.out.println("The waiting room is empty at the moment.");
+            return
+        }
+
+        for (Patient p : waiting) {
+            int currentSeverity = p.getSeverity();
+            totalSeverity += currentSeverity;
+
+            if (currentSeverity >= 1 && currentSeverity <=5) {
+                severityCounts[currentSeverity - 1]++;
+            }
+
+            double timeWaited = (currentTime - p.getArrivalEpoch()) / 60000;
+            if (timeWaited > longestWait) {
+                longestWait = timeWaited;
+
+            }
+        }
+
+        double avgSeverity = (double)totalSeverity / waiting.size();
+        System.out.println("The average severity is: " + avgSeverity);
+        System.out.println("The severity counts are: ");
+        for (int severityTotalCounts : severityCounts) {
+            System.out.println(severityTotalCounts);
+        }
+        System.out.println("The longest wait time was: " + longestWait);
     }
 
     /**
@@ -127,8 +164,18 @@ public class HospitalQueue {
      * id,name,severity,symptoms,arrival,discharged
      */
     public void exportDischargedCsv(String fileName) throws IOException {
-        // TODO: Feature 6
-        System.out.println("CSV export not implemented yet.");
+        PrintWriter daWriter = new PrintWriter(fileName);
+
+
+        daWriter.println("ID,Name,Severity,Symptoms,Arrival,Discharged");
+
+        for (Patient p : discharged) {
+            daWriter.println(
+                    p.getId() + "," + p.getName() + "," + p.getSeverity() + "," + p.getSymptoms() + "," + p.getArrivalEpoch() + "," + p.getDischargedEpoch());
+        }
+        daWriter.close();
+
+        System.out.println("Your CSV was exported to " + fileName);
     }
 
     /**
@@ -140,9 +187,27 @@ public class HospitalQueue {
      */
     public List<Patient> dischargedSortedByName() {
         List<Patient> copy = new ArrayList<>(discharged);
-        // TODO: Feature 9 - sort copy by name with your own algorithm.
+         for (int i = 0; i < copy.size() - 1 ; i++) {
+
+             int smallestIdx = i;
+
+             for (int j = i + 1; j < copy.size(); j++) {
+                 if (copy.get(j).getName().compareToIgnoreCase(copy.get(smallestIdx).getName()) < 0) {
+                     smallestIdx = j;
+                 }
+             }
+             Patient temp = copy.get(i);
+             copy.set(i, copy.get(smallestIdx));
+             copy.set(smallestIdx, temp);
+
+         }
+
+
         return copy;
     }
 
     // EXTRA CREDIT (optional): several doctors treating patients at once (threads).
 }
+
+
+//This is the current updated code as of 11/30/2026! All features have been implemented to the best of my ability, but changes will be made soon.

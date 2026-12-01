@@ -1,7 +1,11 @@
 // =============================
 // File: HospitalQueue.java
 // COSC 2351 Final Project: Hospital Patient Queue Management System
+// Aleena Peter
 // =============================
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.*;
 
 /**
@@ -164,7 +168,12 @@ public class HospitalQueue {
      * id,name,severity,symptoms,arrival,discharged
      */
     public void exportDischargedCsv(String fileName) throws IOException {
-        PrintWriter daWriter = new PrintWriter(fileName);
+        PrintWriter daWriter = null;
+        try {
+            daWriter = new PrintWriter(fileName);
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        }
 
 
         daWriter.println("ID,Name,Severity,Symptoms,Arrival,Discharged");
@@ -208,6 +217,3 @@ public class HospitalQueue {
 
     // EXTRA CREDIT (optional): several doctors treating patients at once (threads).
 }
-
-
-//This is the current updated code as of 11/30/2026! All features have been implemented to the best of my ability, but changes will be made soon.

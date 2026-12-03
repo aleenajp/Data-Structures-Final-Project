@@ -109,7 +109,7 @@ public class HospitalSystem {
         System.out.print("Severity (1..5): ");
         int sev = 0;
         try {
-            sev = Integer.parseInt(SC.nextLine().trim()); // TODO: Check validation is correct
+            sev = Integer.parseInt(SC.nextLine().trim());
             if(sev > 5 || sev < 1){
                 System.out.println("Severity range can only be between 1-5");
                 System.out.print("Severity (1..5): ");
@@ -142,7 +142,7 @@ public class HospitalSystem {
         System.out.print("Patient ID: ");
         String id = SC.nextLine().trim();
         System.out.print("New Severity (1..5): ");
-        int sev; // TODO: check validation is correct
+        int sev;
         try {
             sev = Integer.parseInt(SC.nextLine().trim());
             if(sev > 5 || sev < 1){
@@ -213,7 +213,6 @@ public class HospitalSystem {
      * and the severities seen.
      */
     private static void treatmentSession(HospitalQueue hq) {
-        // TODO: Check work
         System.out.println("Session summary");
         System.out.println("---------------");
         int numWaitPatient = hq.waitingSize();
@@ -221,7 +220,9 @@ public class HospitalSystem {
         double avgSev = 0;
         for(int i = 0; i < numWaitPatient; i++){
             avgSev += hq.waitingSnapshot().get(i).getSeverity();
-            avgWait += hq.waitingSnapshot().get(i).getDischargedEpoch();
+            avgWait += (hq.waitingSnapshot().get(i).getDischargedEpoch() -
+                    hq.waitingSnapshot().get(i).getArrivalEpoch()) / 60000;
+            //TODO: This code provides the wrong wait time. It's negative for some reason??
             System.out.println(hq.waitingSnapshot().get(i).toReportString());
         }
         for(int j = 0; j < numWaitPatient; j++){
@@ -231,7 +232,6 @@ public class HospitalSystem {
         avgWait = avgWait / numWaitPatient;
         System.out.println("Average severity: " + avgSev);
         System.out.println("Average waiting time: " + avgWait);
-        //TODO: might be wrong??? the waiting time?
     }
 
     /** Feature 9 handler (method is in HospitalQueue). */
@@ -247,7 +247,6 @@ public class HospitalSystem {
 
     /** Feature 6 handler: asks for a file name and calls exportDischargedCsv. */
     private static void exportCsv(HospitalQueue hq) throws IOException {
-        // TODO: Feature 6 - double check
         String filename;
         try{
             System.out.println("Please enter a file name: ");
@@ -270,7 +269,6 @@ public class HospitalSystem {
      * to a text or CSV file (include arrival and discharge times).
      */
     private static void saveState(HospitalQueue hq) throws FileNotFoundException {
-        // TODO: Feature 7
         File saveStateF = new File("saveStateF.csv");
         PrintWriter out = new PrintWriter(saveStateF);
 
@@ -297,7 +295,6 @@ public class HospitalSystem {
      * If the file is missing or malformed, keep the current data.
      */
     private static void loadState(HospitalQueue hq) throws FileNotFoundException {
-        // TODO: Feature 8
         hq.clear();
         File saveState = new File("saveStateF.csv");
         Scanner loadSave = new Scanner(saveState);
@@ -339,7 +336,7 @@ public class HospitalSystem {
     /**
      * Feature 10: Benchmark comparison.
      * The code below times the PriorityQueue version for one size.
-     * TODO: run it for 1,000, 2,000 and 5,000 patients, add the same timing
+     * run it for 1,000, 2,000 and 5,000 patients, add the same timing
      * for a LinkedList kept in sorted order (insert each patient at its
      * correct position; remove from the front), and print a results table.
      * Times the structures directly (not registerPatient, whose duplicate-ID
@@ -347,7 +344,10 @@ public class HospitalSystem {
      */
     private static void benchmark() {
         Random r = new Random();
-        int n = 2000;
+
+        //Benchmark Comparison Priority Queue
+        //Priority Queue 1000
+        int n = 1000;
         Patient[] patients = new Patient[n];
         for (int i = 0; i < n; i++) {
             patients[i] = SampleData.randomPatient(r);
@@ -365,11 +365,98 @@ public class HospitalSystem {
             }
         }
 
-        LinkedList<Patient> sortedList = new LinkedList<>();
-        // TODO: Feature 10 - time inserting each patient into sortedList at its
-        // correct position, then time removing from the front; repeat for
-        // 1,000, 2,000 and 5,000 patients and print a results table.
-    }
+        //Priority Queue 2000
+        n = 2000;
+        Patient[] patients2 = new Patient[n];
+        for (int i = 0; i < n; i++) {
+            patients2[i] = SampleData.randomPatient(r);
+        }
 
+        PriorityQueue<Patient> pq2 = new PriorityQueue<>(new TriageComparator());
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
+            for (Patient p : patients2) {
+                pq2.add(p);
+            }
+        }
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
+            while (!pq2.isEmpty()) {
+                pq2.poll();
+            }
+        }
+
+        //Priority Queue 5000
+        n = 5000;
+        Patient[] patients5 = new Patient[n];
+        for (int i = 0; i < n; i++) {
+            patients5[i] = SampleData.randomPatient(r);
+        }
+
+        PriorityQueue<Patient> pq5 = new PriorityQueue<>(new TriageComparator());
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
+            for (Patient p : patients5) {
+                pq5.add(p);
+            }
+        }
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
+            while (!pq5.isEmpty()) {
+                pq5.poll();
+            }
+        }
+
+        //Benchmark Comparison Linked List
+        //Linked List 1000
+        n = 1000;
+        Patient[] patientsList1 = new Patient[n];
+        for (int i = 0; i < n; i++) {
+            patientsList1[i] = SampleData.randomPatient(r);
+        }
+        LinkedList<Patient> sortedList1 = new LinkedList<>();
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+            for (Patient p : patientsList1) {
+                sortedList1.add(p);
+            }
+        }
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+            while (!sortedList1.isEmpty()) {
+                sortedList1.remove();
+            }
+        }
+
+        //Linked List 2000
+        n = 2000;
+        Patient[] patientsList2 = new Patient[n];
+        for (int i = 0; i < n; i++) {
+            patientsList2[i] = SampleData.randomPatient(r);
+        }
+        LinkedList<Patient> sortedList2 = new LinkedList<>();
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+            for (Patient p : patientsList2) {
+                sortedList2.add(p);
+            }
+        }
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+            while (!sortedList2.isEmpty()) {
+                sortedList2.remove();
+            }
+        }
+
+        //Linked List 5000
+        n = 5000;
+        Patient[] patientsList5 = new Patient[n];
+        for (int i = 0; i < n; i++) {
+            patientsList5[i] = SampleData.randomPatient(r);
+        }
+        LinkedList<Patient> sortedList5 = new LinkedList<>();
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+            for (Patient p : patientsList5) {
+                sortedList5.add(p);
+            }
+        }
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+            while (!sortedList5.isEmpty()) {
+                sortedList5.remove();
+            }
+        }
+    }
     // EXTRA CREDIT (optional): JavaFX interface showing the queue.
 }

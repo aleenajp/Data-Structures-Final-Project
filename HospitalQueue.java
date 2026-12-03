@@ -3,6 +3,7 @@
 // COSC 2351 Final Project: Hospital Patient Queue Management System
 // Aleena Peter
 // =============================
+import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -135,7 +136,7 @@ public class HospitalQueue {
 
         if (waiting.size() == 0) {
             System.out.println("The waiting room is empty at the moment.");
-            return
+            return;
         }
 
         for (Patient p : waiting) {
@@ -169,8 +170,10 @@ public class HospitalQueue {
      */
     public void exportDischargedCsv(String fileName) throws IOException {
         PrintWriter daWriter = null;
+        File csvOutputFile = new File(fileName);
+
         try {
-            daWriter = new PrintWriter(fileName);
+            daWriter = new PrintWriter(csvOutputFile);
         } catch (FileNotFoundException e) {
             throw new RuntimeException(e);
         }
@@ -184,7 +187,7 @@ public class HospitalQueue {
         }
         daWriter.close();
 
-        System.out.println("Your CSV was exported to " + fileName);
+        System.out.println("Your CSV was exported to " + csvOutputFile.getAbsolutePath());
     }
 
     /**
@@ -196,20 +199,20 @@ public class HospitalQueue {
      */
     public List<Patient> dischargedSortedByName() {
         List<Patient> copy = new ArrayList<>(discharged);
-         for (int i = 0; i < copy.size() - 1 ; i++) {
+        for (int i = 0; i < copy.size() - 1 ; i++) {
 
-             int smallestIdx = i;
+            int smallestIdx = i;
 
-             for (int j = i + 1; j < copy.size(); j++) {
-                 if (copy.get(j).getName().compareToIgnoreCase(copy.get(smallestIdx).getName()) < 0) {
-                     smallestIdx = j;
-                 }
-             }
-             Patient temp = copy.get(i);
-             copy.set(i, copy.get(smallestIdx));
-             copy.set(smallestIdx, temp);
+            for (int j = i + 1; j < copy.size(); j++) {
+                if (copy.get(j).getName().compareToIgnoreCase(copy.get(smallestIdx).getName()) < 0) {
+                    smallestIdx = j;
+                }
+            }
+            Patient temp = copy.get(i);
+            copy.set(i, copy.get(smallestIdx));
+            copy.set(smallestIdx, temp);
 
-         }
+        }
 
 
         return copy;

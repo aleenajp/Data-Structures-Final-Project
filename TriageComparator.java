@@ -11,7 +11,7 @@ import java.util.Comparator;
 public class TriageComparator implements Comparator<Patient> {
     @Override
     public int compare(Patient p1, Patient p2) {
-        int bySeverity = Integer.compare(p2.getSeverity(), p1.getSeverity());
+        int bySeverity = Integer.compare(p2.getAgedSeverity(), p1.getAgedSeverity());
         if (bySeverity != 0) return bySeverity;
         int byArrival = Long.compare(p1.getArrivalEpoch(), p2.getArrivalEpoch());
         if (byArrival != 0) return byArrival;

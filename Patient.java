@@ -98,5 +98,22 @@ public class Patient {
     }
 
 
-    // EXTRA CREDIT (optional): priority that rises with wait time (aging).
+    // EXTRA CREDIT (optional):Raises patient priority based on waiting time 
+    public int getAgedSeverity(){
+        long endEpoch;
+
+        if (isDischarged()) {
+            endEpoch = dischargedEpoch;
+        }else{
+            endEpoch = Instant.now().toEpochMilli();
+        }
+        
+        long minutesWaited = (endEpoch - arrivalEpoch) / 60000;
+
+        //Every 10 minutes adds one priority level
+        long priorityIncrease = Math.max(0, minutesWaited) /10;
+
+        //Priority cannot go above 5
+        return (int) Math.min(5, severity + priorityIncrease);
+    }
 }

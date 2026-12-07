@@ -213,24 +213,26 @@ public class HospitalSystem {
      * and the severities seen.
      */
     private static void treatmentSession(HospitalQueue hq) {
+        System.out.println("Please enter the number of patients to treat: ");
+        Scanner input = new Scanner(System.in);
+        int dischargeNum = input.nextInt();
         System.out.println("Session summary");
         System.out.println("---------------");
-        int numWaitPatient = hq.waitingSize();
         long avgWait = 0;
-        double avgSev = 0;
-        for(int i = 0; i < numWaitPatient; i++){
-            avgSev += hq.waitingSnapshot().get(i).getSeverity();
-            avgWait += (hq.waitingSnapshot().get(i).getDischargedEpoch() -
-                    hq.waitingSnapshot().get(i).getArrivalEpoch()) / 60000;
-            //TODO: This code provides the wrong wait time. It's negative for some reason??
-            System.out.println(hq.waitingSnapshot().get(i).toReportString());
-        }
-        for(int j = 0; j < numWaitPatient; j++){
+        //Treats next five patients
+        for(int j = 0; j < dischargeNum; j++){
             hq.treatNext();
         }
-        avgSev = avgSev / numWaitPatient;
-        avgWait = avgWait / numWaitPatient;
-        System.out.println("Average severity: " + avgSev);
+        for(int i = 0; i < dischargeNum; i++){
+            //Calculates the average wait time
+            avgWait += (hq.dischargedSnapshot().get(i).getDischargedEpoch() -
+                    hq.dischargedSnapshot().get(i).getArrivalEpoch()) / 60000;
+            //Prints report string
+            System.out.println(hq.dischargedSnapshot().get(i).toReportString());
+            //Prints severity
+            System.out.println("Severity: " + hq.dischargedSnapshot().get(i).getSeverity());
+        }
+        avgWait = avgWait / dischargeNum;
         System.out.println("Average waiting time: " + avgWait);
     }
 
@@ -269,14 +271,17 @@ public class HospitalSystem {
      * to a text or CSV file (include arrival and discharge times).
      */
     private static void saveState(HospitalQueue hq) throws FileNotFoundException {
+        //Creates file
         File saveStateF = new File("saveStateF.csv");
         PrintWriter out = new PrintWriter(saveStateF);
 
+        //Adds waiting list to file
         for(int i = 0; i < hq.waitingSize(); i++) {
             out.print("w," + hq.waitingSnapshot().get(i).getId() + "," + hq.waitingSnapshot().get(i).getName() + ","
             + hq.waitingSnapshot().get(i).getSeverity() + "," + hq.waitingSnapshot().get(i).getArrivalEpoch()
             + "," + hq.waitingSnapshot().get(i).getSymptoms() + ",");
         }
+        //Adds discharged list to file
         for(int i = 0; i < hq.dischargedSize(); i++) {
             out.print( "d," + hq.dischargedSnapshot().get(i).getId() + "," + hq.dischargedSnapshot().get(i).getName() + ","
                     + hq.dischargedSnapshot().get(i).getSeverity() + "," + hq.dischargedSnapshot().get(i).getArrivalEpoch()
@@ -344,7 +349,6 @@ public class HospitalSystem {
      */
     private static void benchmark() {
         Random r = new Random();
-
         //Benchmark Comparison Priority Queue
         //Priority Queue 1000
         int n = 1000;

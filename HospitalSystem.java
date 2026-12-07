@@ -166,7 +166,7 @@ public class HospitalSystem {
         snapshot.sort(new TriageComparator());
         int i = 1;
         for (Patient p : snapshot) {
-            System.out.printf("%2d) %s%n", i++, p);
+            System.out.printf("%2d) %s%n", i++, p.toReportString());
         }
     }
 

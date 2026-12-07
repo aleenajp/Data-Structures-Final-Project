@@ -98,13 +98,13 @@ public class HospitalSystem {
     private static void register(HospitalQueue hq) {
         System.out.print("ID: ");
         String id = SC.nextLine().trim();
-        if(id.isEmpty() || id.equals(" ")){
+        if (id.isEmpty() || id.equals(" ")) {
             System.out.println("ID cannot be empty.");
             id = SC.nextLine().trim();
         }
         System.out.print("Name: ");
         String name = SC.nextLine().trim();
-        if(name.isEmpty() || name.equals(" ")){
+        if (name.isEmpty() || name.equals(" ")) {
             System.out.println("Name cannot be empty.");
             name = SC.nextLine().trim();
         }
@@ -112,13 +112,12 @@ public class HospitalSystem {
         int sev = 0;
         try {
             sev = Integer.parseInt(SC.nextLine().trim());
-            if(sev > 5 || sev < 1){
+            if (sev > 5 || sev < 1) {
                 System.out.println("Severity range can only be between 1-5");
                 System.out.print("Severity (1..5): ");
                 sev = Integer.parseInt(SC.nextLine().trim());
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Only enter a number.");
             System.out.print("Severity (1..5): ");
             sev = Integer.parseInt(SC.nextLine().trim());
@@ -147,13 +146,12 @@ public class HospitalSystem {
         int sev;
         try {
             sev = Integer.parseInt(SC.nextLine().trim());
-            if(sev > 5 || sev < 1){
+            if (sev > 5 || sev < 1) {
                 System.out.println("Severity range can only be between 1-5");
                 System.out.print("Severity (1..5): ");
                 sev = Integer.parseInt(SC.nextLine().trim());
             }
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Only enter a number.");
             System.out.print("Severity (1..5): ");
             sev = Integer.parseInt(SC.nextLine().trim());
@@ -183,7 +181,9 @@ public class HospitalSystem {
     // Required features: menu handlers
     // -------------------------------------------------------------
 
-    /** Feature 1 handler: prompts for text and prints matches (method is in HospitalQueue). */
+    /**
+     * Feature 1 handler: prompts for text and prints matches (method is in HospitalQueue).
+     */
     private static void searchByName(HospitalQueue hq) {
         System.out.print("Name or part of a name: ");
         String text = SC.nextLine().trim();
@@ -196,7 +196,9 @@ public class HospitalSystem {
         }
     }
 
-    /** Feature 3 handler (method is in HospitalQueue). */
+    /**
+     * Feature 3 handler (method is in HospitalQueue).
+     */
     private static void showTopThree(HospitalQueue hq) {
         List<Patient> top = hq.topThree();
         if (top.isEmpty()) {
@@ -222,10 +224,10 @@ public class HospitalSystem {
         System.out.println("---------------");
         long avgWait = 0;
         //Treats next five patients
-        for(int j = 0; j < dischargeNum; j++){
+        for (int j = 0; j < dischargeNum; j++) {
             hq.treatNext();
         }
-        for(int i = 0; i < dischargeNum; i++){
+        for (int i = 0; i < dischargeNum; i++) {
             //Calculates the average wait time
             avgWait += (hq.dischargedSnapshot().get(i).getDischargedEpoch() -
                     hq.dischargedSnapshot().get(i).getArrivalEpoch()) / 60000;
@@ -238,7 +240,9 @@ public class HospitalSystem {
         System.out.println("Average waiting time: " + avgWait);
     }
 
-    /** Feature 9 handler (method is in HospitalQueue). */
+    /**
+     * Feature 9 handler (method is in HospitalQueue).
+     */
     private static void showSortedDischarged(HospitalQueue hq) {
         List<Patient> sorted = hq.dischargedSortedByName();
         if (sorted.isEmpty()) {
@@ -249,16 +253,17 @@ public class HospitalSystem {
         }
     }
 
-    /** Feature 6 handler: asks for a file name and calls exportDischargedCsv. */
+    /**
+     * Feature 6 handler: asks for a file name and calls exportDischargedCsv.
+     */
     private static void exportCsv(HospitalQueue hq) throws IOException {
         String filename;
-        try{
+        try {
             System.out.println("Please enter a file name: ");
             Scanner input = new Scanner(System.in);
             filename = input.nextLine();
             hq.exportDischargedCsv(filename);
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             System.out.println("Please enter a file name: ");
             Scanner input = new Scanner(System.in);
             filename = input.nextLine();
@@ -278,17 +283,17 @@ public class HospitalSystem {
         PrintWriter out = new PrintWriter(saveStateF);
 
         //Adds waiting list to file
-        for(int i = 0; i < hq.waitingSize(); i++) {
+        for (int i = 0; i < hq.waitingSize(); i++) {
             out.print("w," + hq.waitingSnapshot().get(i).getId() + "," + hq.waitingSnapshot().get(i).getName() + ","
-            + hq.waitingSnapshot().get(i).getSeverity() + "," + hq.waitingSnapshot().get(i).getArrivalEpoch()
-            + "," + hq.waitingSnapshot().get(i).getSymptoms() + ",");
+                    + hq.waitingSnapshot().get(i).getSeverity() + "," + hq.waitingSnapshot().get(i).getArrivalEpoch()
+                    + "," + hq.waitingSnapshot().get(i).getSymptoms() + ",");
         }
         //Adds discharged list to file
-        for(int i = 0; i < hq.dischargedSize(); i++) {
-            out.print( "d," + hq.dischargedSnapshot().get(i).getId() + "," + hq.dischargedSnapshot().get(i).getName() + ","
+        for (int i = 0; i < hq.dischargedSize(); i++) {
+            out.print("d," + hq.dischargedSnapshot().get(i).getId() + "," + hq.dischargedSnapshot().get(i).getName() + ","
                     + hq.dischargedSnapshot().get(i).getSeverity() + "," + hq.dischargedSnapshot().get(i).getArrivalEpoch()
                     + "," + hq.dischargedSnapshot().get(i).getSymptoms() + ",");
-            out.print(hq.dischargedSnapshot().get(i).getDischargedEpoch() +",");
+            out.print(hq.dischargedSnapshot().get(i).getDischargedEpoch() + ",");
         }
         out.close();
         System.out.println("Session saved.");
@@ -306,10 +311,9 @@ public class HospitalSystem {
         File saveState = new File("saveStateF.csv");
         Scanner loadSave = new Scanner(saveState);
         loadSave.useDelimiter(",");
-        if(saveState.length() == 0){
+        if (saveState.length() == 0) {
             System.out.println("No save state found.");
-        }
-        else {
+        } else {
             int count = 0;
             while (loadSave.hasNext()) {
                 String letter = loadSave.next();
@@ -323,8 +327,7 @@ public class HospitalSystem {
 
                     Patient patient = new Patient(id, name, sev, symptom, arrivalEpoch);
                     hq.registerPatient(patient);
-                }
-                else {
+                } else {
                     loadSave.next();
                     loadSave.next();
                     loadSave.nextInt();
@@ -463,22 +466,22 @@ public class HospitalSystem {
                 sortedList5.remove();
             }
         }
+    }
     private static void importCsv(HospitalQueue hq){
-            System.out.print("Enter CSV file name to import (ex: patients.csv): ");
-            String fileName = SC.nextLine().trim();
+        System.out.print("Enter CSV file name to import (ex: patients.csv): ");
+        String fileName = SC.nextLine().trim();
 
-            List<Patient> importedList = SampleData.importPatientsFromCSV(fileName);
-            int addedCount = 0;
+        List<Patient> importedList = SampleData.importPatientsFromCSV(fileName);
+        int addedCount = 0;
 
-            for (Patient p : importedList) {
-                if(hq.registerPatient(p)) {
-                    addedCount++;
-                }
+        for (Patient p : importedList) {
+            if (hq.registerPatient(p)) {
+                addedCount++;
             }
-
-            System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
         }
 
-    // EXTRA CREDIT (optional): JavaFX interface showing the queue.
-}
+        System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
+    }
 
+        // EXTRA CREDIT (optional): JavaFX interface showing the queue
+}

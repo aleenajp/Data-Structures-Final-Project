@@ -2,7 +2,8 @@
 // File: Patient.java
 // COSC 2351 Final Project: Hospital Patient Queue Management System
 // =============================
-import java.time.Instant;
+import java.time.*;
+import java.time.format.*;
 import java.util.Objects;
 
 /**
@@ -68,7 +69,7 @@ public class Patient {
                 "id='" + id + '\'' +
                 ", name='" + name + '\'' +
                 ", severity=" + severity +
-                ", arrival=" + arrivalEpoch +
+                ", arrival=" + arrivalEpoch/60000 +
                 (symptoms != null ? ", symptoms='" + symptoms + '\'' : "") +
                 '}';
     }
@@ -88,17 +89,22 @@ public class Patient {
 
         if(isDischarged()){
             endEpoch = dischargedEpoch;
-    }else{
+        }else{
             endEpoch = Instant.now().toEpochMilli();
-    }
-    long minutesWaited = (endEpoch - arrivalEpoch) / 60000;
-    String symptomText = symptoms == null ? "" : symptoms;
-    return String.format("%-6s %-12s sev %d %-22s %d min",
-                         id, name, severity, symptomText, minutesWaited);
+        }
+        long minutesWaited = (endEpoch - arrivalEpoch) / 60000;
+        String symptomText = symptoms == null ? "" : symptoms;
+
+        String formattedArrival = Instant.ofEpochMilli(arrivalEpoch)
+                .atZone(ZoneId.systemDefault())
+                .format(DateTimeFormatter.ofPattern("HH:mm:ss"));
+
+        return String.format("%-6s %-12s sev %d Arrived: %-10s %-18s %d min",
+                id, name, severity, formattedArrival, symptomText, minutesWaited);
     }
 
 
-    // EXTRA CREDIT (optional):Raises patient priority based on waiting time 
+    // EXTRA CREDIT (optional):Raises patient priority based on waiting time
     public int getAgedSeverity(){
         long endEpoch;
 
@@ -107,7 +113,7 @@ public class Patient {
         }else{
             endEpoch = Instant.now().toEpochMilli();
         }
-        
+
         long minutesWaited = (endEpoch - arrivalEpoch) / 60000;
 
         //Every 10 minutes adds one priority level

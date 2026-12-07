@@ -62,6 +62,7 @@ public class HospitalSystem {
                 case "12" -> saveState(hq);
                 case "13" -> loadState(hq);
                 case "14" -> benchmark();
+                case "15" -> importCsv(hq);
                 case "0" -> running = false;
                 default -> System.out.println("Invalid choice. Try again.");
             }
@@ -85,6 +86,7 @@ public class HospitalSystem {
         System.out.println("12) Save system state");
         System.out.println("13) Load system state");
         System.out.println("14) Run benchmark comparison");
+        System.out.println("15) Import a CSV file");
         System.out.println(" 0) Exit");
         System.out.print("Choose: ");
     }
@@ -461,6 +463,22 @@ public class HospitalSystem {
                 sortedList5.remove();
             }
         }
-    }
+    private static void importCsv(HospitalQueue hq){
+            System.out.print("Enter CSV file name to import (ex: patients.csv): ");
+            String fileName = SC.nextLine().trim();
+
+            List<Patient> importedList = SampleData.importPatientsFromCSV(fileName);
+            int addedCount = 0;
+
+            for (Patient p : importedList) {
+                if(hq.registerPatient(p)) {
+                    addedCount++;
+                }
+            }
+
+            System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
+        }
+
     // EXTRA CREDIT (optional): JavaFX interface showing the queue.
 }
+

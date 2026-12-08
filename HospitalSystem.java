@@ -69,7 +69,7 @@ public class HospitalSystem {
                 default -> System.out.println("Invalid choice. Try again.");
             }
         }
-        System.out.println("Exiting system. Goodbye!");
+        System.out.println("The program has been terminated! ٩(ˊᗜˋ*)و ♡");
     }
 
     private static void printMenu() {
@@ -296,7 +296,10 @@ public class HospitalSystem {
     private static void saveState(HospitalQueue hq) throws FileNotFoundException {
         //Creates file
         File saveStateF = new File("saveStateF.csv");
-        PrintWriter out = new PrintWriter(saveStateF);
+        if (saveStateF.exists()) {
+            saveStateF.delete();
+        }
+        PrintWriter out = new PrintWriter("saveStateF.csv");
 
         //Adds waiting list to file
         for (int i = 0; i < hq.waitingSize(); i++) {
@@ -337,26 +340,30 @@ public class HospitalSystem {
                     String id = loadSave.next();
                     String name = loadSave.next();
                     int sev = loadSave.nextInt();
-                    long arrivalEpoch = Instant.now().toEpochMilli();
-                    loadSave.nextLong();
+                    long arrivalEpoch = loadSave.nextLong();
                     String symptom = loadSave.next();
 
                     Patient patient = new Patient(id, name, sev, symptom, arrivalEpoch);
                     hq.registerPatient(patient);
                 } else {
-                    loadSave.next();
-                    loadSave.next();
-                    loadSave.nextInt();
-                    loadSave.nextLong();
-                    loadSave.next();
+                    String id = loadSave.next();
+                    String name = loadSave.next();
+                    int sev = loadSave.nextInt();
+                    long arrivalEpoch = loadSave.nextLong();
+                    String symptom = loadSave.next();
                     long dischargedEpoch = loadSave.nextLong();
 
+                    Patient patient = new Patient(id, name, sev, symptom, arrivalEpoch);
+                    patient.setDischargedEpoch(dischargedEpoch);
+
+                    hq.registerPatient(patient);
                     hq.treatNext();
-                    hq.dischargedSnapshot().get(count).setDischargedEpoch(dischargedEpoch);
                     count++;
                 }
             }
         }
+        loadSave.close();
+        System.out.println("Session loaded successfully.");
     }
 
     /**

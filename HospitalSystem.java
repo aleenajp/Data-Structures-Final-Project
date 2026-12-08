@@ -211,6 +211,12 @@ public class HospitalSystem {
         }
     }
 
+    /**
+     * Feature 5: Treatment session.
+     * Ask for N, treat the next N patients, then print a session report:
+     * each patient treated (use toReportString), the average wait,
+     * and the severities seen.
+     */
     private static void treatmentSession(HospitalQueue hq) {
         if(hq.waitingSize() == 0) {
             System.out.println("There are no patients who need to be treated.");
@@ -378,6 +384,7 @@ public class HospitalSystem {
      * Times the structures directly (not registerPatient, whose duplicate-ID
      * check is a linear search) so the real patients are not affected.
      */
+
     private static void benchmark() {
 
         double pq1000 = 0, pq2000 = 0, pq5000 = 0;
@@ -385,8 +392,9 @@ public class HospitalSystem {
 
         Random r = new Random();
         TriageComparator comp = new TriageComparator();
-        //Benchmark Comparison Priority Queue
-        //Priority Queue 1000
+
+        // Benchmark Comparison Priority Queue
+        // Priority Queue 1000
         int n = 1000;
         Patient[] patients = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -395,20 +403,22 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n, false)) {
-            for (Patient p : patients) {
-                pq.add(p);
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue enqueue " + n, false)) {
+                for (Patient p : patients) {
+                    pq.add(p);
+                }
+                pq1000 = t2.elapsedMs();
             }
-            pq1000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
-            while (!pq.isEmpty()) {
-                pq.poll();
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue dequeue " + n, false)) {
+                while (!pq.isEmpty()) {
+                    pq.poll();
+                }
             }
         }
 
-        //Priority Queue 2000
+        // Priority Queue 2000
         n = 2000;
         Patient[] patients2 = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -417,20 +427,22 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq2 = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n,false)) {
-            for (Patient p : patients2) {
-                pq2.add(p);
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue enqueue " + n, false)) {
+                for (Patient p : patients2) {
+                    pq2.add(p);
+                }
+                pq2000 = t2.elapsedMs();
             }
-            pq2000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
-            while (!pq2.isEmpty()) {
-                pq2.poll();
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue dequeue " + n, false)) {
+                while (!pq2.isEmpty()) {
+                    pq2.poll();
+                }
             }
         }
 
-        //Priority Queue 5000
+        // Priority Queue 5000
         n = 5000;
         Patient[] patients5 = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -439,21 +451,23 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq5 = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n,false)) {
-            for (Patient p : patients5) {
-                pq5.add(p);
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue enqueue " + n, false)) {
+                for (Patient p : patients5) {
+                    pq5.add(p);
+                }
+                pq5000 = t2.elapsedMs();
             }
-            pq5000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
-        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
-            while (!pq5.isEmpty()) {
-                pq5.poll();
+            try (PerformanceTimer t2 = new PerformanceTimer("PriorityQueue dequeue " + n, false)) {
+                while (!pq5.isEmpty()) {
+                    pq5.poll();
+                }
             }
         }
 
-        //Benchmark Comparison Linked List
-        //Linked List 1000
+        // Benchmark Comparison Linked List
+        // Linked List 1000
         n = 1000;
         Patient[] patientsList1 = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -461,27 +475,29 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList1 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
-            for (Patient p : patientsList1) {
-                int endOfList = sortedList1.size();
-                for (int i = 0; i < sortedList1.size(); i++){
-                    if (comp.compare(sortedList1.get(i),p) > 0) {
-                        endOfList = i;
-                        break;
+            try (PerformanceTimer t2 = new PerformanceTimer("Adding " + n + " to linked list", false)) {
+                for (Patient p : patientsList1) {
+                    int endOfList = sortedList1.size();
+                    for (int i = 0; i < sortedList1.size(); i++) {
+                        if (comp.compare(sortedList1.get(i), p) > 0) {
+                            endOfList = i;
+                            break;
+                        }
                     }
+                    sortedList1.add(endOfList, p);
                 }
-                sortedList1.add(endOfList,p);
+                ll1000 = t2.elapsedMs();
             }
-            ll1000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
-            while (!sortedList1.isEmpty()) {
-                sortedList1.remove();
+            try (PerformanceTimer t2 = new PerformanceTimer("Removing " + n + " from linked list", false)) {
+                while (!sortedList1.isEmpty()) {
+                    sortedList1.remove();
+                }
             }
         }
 
-        //Linked List 2000
+        // Linked List 2000
         n = 2000;
         Patient[] patientsList2 = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -489,27 +505,29 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList2 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
-            for (Patient p : patientsList2) {
-                int endOfList = sortedList2.size();
-                for (int i = 0; i < sortedList2.size(); i++){
-                    if (comp.compare(sortedList2.get(i),p) > 0) {
-                        endOfList = i;
-                        break;
+            try (PerformanceTimer t2 = new PerformanceTimer("Adding " + n + " to linked list", false)) {
+                for (Patient p : patientsList2) {
+                    int endOfList = sortedList2.size();
+                    for (int i = 0; i < sortedList2.size(); i++) {
+                        if (comp.compare(sortedList2.get(i), p) > 0) {
+                            endOfList = i;
+                            break;
+                        }
                     }
+                    sortedList2.add(endOfList, p);
                 }
-                sortedList2.add(endOfList,p);
+                ll2000 = t2.elapsedMs();
             }
-            ll2000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
-            while (!sortedList2.isEmpty()) {
-                sortedList2.remove();
+            try (PerformanceTimer t2 = new PerformanceTimer("Removing " + n + " from linked list", false)) {
+                while (!sortedList2.isEmpty()) {
+                    sortedList2.remove();
+                }
             }
         }
 
-        //Linked List 5000
+        // Linked List 5000
         n = 5000;
         Patient[] patientsList5 = new Patient[n];
         for (int i = 0; i < n; i++) {
@@ -517,25 +535,28 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList5 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
-            for (Patient p : patientsList5) {
-                int endOfList = sortedList5.size();
-                for (int i = 0; i < sortedList5.size(); i++){
-                    if (comp.compare(sortedList5.get(i),p) > 0) {
-                        endOfList = i;
-                        break;
+            try (PerformanceTimer t2 = new PerformanceTimer("Adding " + n + " to linked list", false)) {
+                for (Patient p : patientsList5) {
+                    int endOfList = sortedList5.size();
+                    for (int i = 0; i < sortedList5.size(); i++) {
+                        if (comp.compare(sortedList5.get(i), p) > 0) {
+                            endOfList = i;
+                            break;
+                        }
                     }
+                    sortedList5.add(endOfList, p);
                 }
-                sortedList5.add(endOfList,p);
+                ll5000 = t2.elapsedMs();
             }
-            ll5000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
-        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
-            while (!sortedList5.isEmpty()) {
-                sortedList5.remove();
+            try (PerformanceTimer t2 = new PerformanceTimer("Removing " + n + " from linked list", false)) {
+                while (!sortedList5.isEmpty()) {
+                    sortedList5.remove();
+                }
             }
         }
+
         System.out.println("\nBenchmark Results");
         System.out.println("-------------------------------------");
         System.out.println("Patients    PriorityQ    LinkedList");
@@ -546,8 +567,11 @@ public class HospitalSystem {
     }
 
 
+
+
+
     //importing sample patients from an CSV
-    private static void importCsv(HospitalQueue hq){
+    private static void importCsv(HospitalQueue hq) {
         System.out.print("Enter CSV file name to import (ex: patients.csv): ");
         String fileName = SC.nextLine().trim();
 

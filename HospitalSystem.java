@@ -497,7 +497,7 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList5 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
-            for (Patient p : patientsList1) {
+            for (Patient p : patientsList5) {
                 int endOfList = sortedList5.size();
                 for (int i = 0; i < sortedList5.size(); i++){
                     if (comp.compare(sortedList5.get(i),p) > 0) {
@@ -514,8 +514,8 @@ public class HospitalSystem {
             }
         }
     }
-    
-    
+
+
     //importing sample patients from an CSV
     private static void importCsv(HospitalQueue hq){
         System.out.print("Enter CSV file name to import (ex: patients.csv): ");
@@ -533,7 +533,7 @@ public class HospitalSystem {
         System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
     }
 
-    
+
     //simulate an emergency surge to produce more patients (using method from SampleData).
     private static void emergencySurge(HospitalQueue hq) {
         int count = 0;
@@ -547,9 +547,15 @@ public class HospitalSystem {
                 System.out.println("Please enter a valid number.");
             }
         }
+        int addedCount = 0;
 
         List<Patient> surgePatients = SampleData.emergencySurge(new Random(), count);
+        for (Patient p : surgePatients) {
+            if (hq.registerPatient(p)) {
+                addedCount++;
+            }
+        }
 
-        System.out.println("Emergency surge complete: registered " + surgePatients.size() + " patients.");
+        System.out.println("Emergency surge complete: registered " + addedCount + " out of "+ surgePatients.size() + " patients.");
     }
 }

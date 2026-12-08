@@ -29,10 +29,12 @@
 // DELIVERABLES: .java files, technical report (PDF), saved-state file,
 // exported CSV, README.txt, presentation slides.
 // =============================================
+import java.io.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.text.NumberFormat;
 import java.time.Instant;
 import java.util.*;
 
@@ -108,20 +110,19 @@ public class HospitalSystem {
             System.out.println("Name cannot be empty.");
             name = SC.nextLine().trim();
         }
-        System.out.print("Severity (1..5): ");
+
         int sev = 0;
-        try {
-            sev = Integer.parseInt(SC.nextLine().trim());
-            if (sev > 5 || sev < 1) {
-                System.out.println("Severity range can only be between 1-5");
-                System.out.print("Severity (1..5): ");
-                sev = Integer.parseInt(SC.nextLine().trim());
-            }
-        } catch (Exception e) {
-            System.out.println("Only enter a number.");
+        while (true) {
             System.out.print("Severity (1..5): ");
-            sev = Integer.parseInt(SC.nextLine().trim());
+            try {
+                sev = Integer.parseInt(SC.nextLine().trim());
+                if (sev <= 5 && sev >= 1) break;
+                System.out.print("Please enter a severity between 1-5! ");
+            } catch (NumberFormatException e) {
+                System.out.println("Only a number 1-5 is allowed!");
+            }
         }
+
         System.out.print("Symptoms (optional): ");
         String s = SC.nextLine().trim();
         Patient p = new Patient(id, name, sev, s.isEmpty() ? null : s);
@@ -142,19 +143,17 @@ public class HospitalSystem {
     private static void updateSeverity(HospitalQueue hq) {
         System.out.print("Patient ID: ");
         String id = SC.nextLine().trim();
-        System.out.print("New Severity (1..5): ");
-        int sev;
-        try {
-            sev = Integer.parseInt(SC.nextLine().trim());
-            if (sev > 5 || sev < 1) {
-                System.out.println("Severity range can only be between 1-5");
-                System.out.print("Severity (1..5): ");
-                sev = Integer.parseInt(SC.nextLine().trim());
-            }
-        } catch (Exception e) {
-            System.out.println("Only enter a number.");
+
+        int sev = 0;
+        while (true) {
             System.out.print("Severity (1..5): ");
-            sev = Integer.parseInt(SC.nextLine().trim());
+            try {
+                sev = Integer.parseInt(SC.nextLine().trim());
+                if (sev <= 5 && sev >= 1) break;
+                System.out.print("Please enter a severity between 1-5! ");
+            } catch (NumberFormatException e) {
+                System.out.println("Only a number 1-5 is allowed!");
+            }
         }
         boolean ok = hq.updateSeverity(id, sev);
         System.out.println(ok ? "Updated severity." : "Patient not found.");
@@ -217,11 +216,28 @@ public class HospitalSystem {
      * and the severities seen.
      */
     private static void treatmentSession(HospitalQueue hq) {
-        System.out.println("Please enter the number of patients to treat: ");
+
         Scanner input = new Scanner(System.in);
-        int dischargeNum = input.nextInt();
+        int dischargeNum = 0;
+        while (true) {
+            try {
+                System.out.println("Please enter the number of patients to treat: ");
+                dischargeNum = Integer.parseInt(SC.nextLine().trim());
+                if (dischargeNum >= 0) break;
+                System.out.println("Please enter a positive number! ");
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number! ");
+            }
+        }
+
+         if(hq.waitingSize() == 0) {
+             System.out.println("There are no patients who need to be treated.");
+             return;
+         }
+
         System.out.println("Session summary");
         System.out.println("---------------");
+        System.out.println("Number of treated patients: " + dischargeNum);
         long avgWait = 0;
         //Treats next five patients
         for (int j = 0; j < dischargeNum; j++) {
@@ -354,6 +370,7 @@ public class HospitalSystem {
      */
     private static void benchmark() {
         Random r = new Random();
+        TriageComparator comp = new TriageComparator();
         //Benchmark Comparison Priority Queue
         //Priority Queue 1000
         int n = 1000;
@@ -422,7 +439,14 @@ public class HospitalSystem {
         LinkedList<Patient> sortedList1 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
             for (Patient p : patientsList1) {
-                sortedList1.add(p);
+                int endOfList = sortedList1.size();
+                for (int i = 0; i < sortedList1.size(); i++){
+                    if (comp.compare(sortedList1.get(i),p) > 0) {
+                        endOfList = i;
+                        break;
+                    }
+                }
+                sortedList1.add(endOfList,p);
             }
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
@@ -440,7 +464,14 @@ public class HospitalSystem {
         LinkedList<Patient> sortedList2 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
             for (Patient p : patientsList2) {
-                sortedList2.add(p);
+                int endOfList = sortedList2.size();
+                for (int i = 0; i < sortedList2.size(); i++){
+                    if (comp.compare(sortedList2.get(i),p) > 0) {
+                        endOfList = i;
+                        break;
+                    }
+                }
+                sortedList2.add(endOfList,p);
             }
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
@@ -457,8 +488,15 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList5 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
-            for (Patient p : patientsList5) {
-                sortedList5.add(p);
+            for (Patient p : patientsList1) {
+                int endOfList = sortedList5.size();
+                for (int i = 0; i < sortedList5.size(); i++){
+                    if (comp.compare(sortedList5.get(i),p) > 0) {
+                        endOfList = i;
+                        break;
+                    }
+                }
+                sortedList5.add(endOfList,p);
             }
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
@@ -467,6 +505,7 @@ public class HospitalSystem {
             }
         }
     }
+
     private static void importCsv(HospitalQueue hq){
         System.out.print("Enter CSV file name to import (ex: patients.csv): ");
         String fileName = SC.nextLine().trim();
@@ -483,5 +522,5 @@ public class HospitalSystem {
         System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
     }
 
-        // EXTRA CREDIT (optional): JavaFX interface showing the queue
+    // EXTRA CREDIT (optional): JavaFX interface showing the queue
 }

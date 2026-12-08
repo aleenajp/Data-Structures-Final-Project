@@ -1,7 +1,6 @@
 // =============================
 // File: HospitalQueue.java
 // COSC 2351 Final Project: Hospital Patient Queue Management System
-// Aleena Peter
 // =============================
 //importing all packages needed for the code.
 import java.util.*;

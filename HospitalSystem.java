@@ -218,10 +218,6 @@ public class HospitalSystem {
      * and the severities seen.
      */
     private static void treatmentSession(HospitalQueue hq) {
-        if(hq.waitingSize() == 0) {
-            System.out.println("There are no patients who need to be treated.");
-            return;
-        }
 
         Scanner input = new Scanner(System.in);
         int dischargeNum = 0;
@@ -229,26 +225,23 @@ public class HospitalSystem {
             try {
                 System.out.println("Please enter the number of patients to treat: ");
                 dischargeNum = Integer.parseInt(SC.nextLine().trim());
-                if (dischargeNum > 0 && dischargeNum <= hq.waitingSize()) {
-                    break;
-                }
-                if (dischargeNum < 0) {
-                    System.out.println("Please enter a positive number! ");
-                } else {
-                    System.out.println("Please enter a number below " + hq.waitingSize());
-                }
+                if (dischargeNum >= 0) break;
+                System.out.println("Please enter a positive number! ");
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number! ");
             }
         }
 
-
+        if(hq.waitingSize() == 0) {
+            System.out.println("There are no patients who need to be treated.");
+            return;
+        }
 
         System.out.println("Session summary");
         System.out.println("---------------");
-
         System.out.println("Number of treated patients: " + dischargeNum);
         long avgWait = 0;
+        //Treats next five patients
         for (int j = 0; j < dischargeNum; j++) {
             hq.treatNext();
         }
@@ -385,6 +378,10 @@ public class HospitalSystem {
      * check is a linear search) so the real patients are not affected.
      */
     private static void benchmark() {
+
+        double pq1000 = 0, pq2000 = 0, pq5000 = 0;
+        double ll1000 = 0, ll2000 = 0, ll5000 = 0;
+
         Random r = new Random();
         TriageComparator comp = new TriageComparator();
         //Benchmark Comparison Priority Queue
@@ -397,11 +394,14 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n, false)) {
             for (Patient p : patients) {
                 pq.add(p);
             }
+            pq1000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
             while (!pq.isEmpty()) {
                 pq.poll();
             }
@@ -416,11 +416,14 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq2 = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n,false)) {
             for (Patient p : patients2) {
                 pq2.add(p);
             }
+            pq2000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
             while (!pq2.isEmpty()) {
                 pq2.poll();
             }
@@ -435,11 +438,14 @@ public class HospitalSystem {
 
         PriorityQueue<Patient> pq5 = new PriorityQueue<>(new TriageComparator());
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue enqueue " + n,false)) {
             for (Patient p : patients5) {
                 pq5.add(p);
             }
+            pq5000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n)) {
+        try (PerformanceTimer t = new PerformanceTimer("PriorityQueue dequeue " + n,false)) {
             while (!pq5.isEmpty()) {
                 pq5.poll();
             }
@@ -454,6 +460,7 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList1 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
             for (Patient p : patientsList1) {
                 int endOfList = sortedList1.size();
                 for (int i = 0; i < sortedList1.size(); i++){
@@ -464,8 +471,10 @@ public class HospitalSystem {
                 }
                 sortedList1.add(endOfList,p);
             }
+            ll1000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
             while (!sortedList1.isEmpty()) {
                 sortedList1.remove();
             }
@@ -479,6 +488,7 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList2 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
             for (Patient p : patientsList2) {
                 int endOfList = sortedList2.size();
                 for (int i = 0; i < sortedList2.size(); i++){
@@ -489,8 +499,10 @@ public class HospitalSystem {
                 }
                 sortedList2.add(endOfList,p);
             }
+            ll2000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
             while (!sortedList2.isEmpty()) {
                 sortedList2.remove();
             }
@@ -504,6 +516,7 @@ public class HospitalSystem {
         }
         LinkedList<Patient> sortedList5 = new LinkedList<>();
         try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Adding " + n + " to linked list",false)) {
             for (Patient p : patientsList5) {
                 int endOfList = sortedList5.size();
                 for (int i = 0; i < sortedList5.size(); i++){
@@ -514,12 +527,21 @@ public class HospitalSystem {
                 }
                 sortedList5.add(endOfList,p);
             }
+            ll5000 = t.elapsedMs();
         }
         try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list")) {
+        try (PerformanceTimer t = new PerformanceTimer("Removing " + n + " from linked list",false)) {
             while (!sortedList5.isEmpty()) {
                 sortedList5.remove();
             }
         }
+        System.out.println("\nBenchmark Results");
+        System.out.println("-------------------------------------");
+        System.out.println("Patients    PriorityQ    LinkedList");
+        System.out.println("-------------------------------------");
+        System.out.printf("%-11d %-12.3f %-12.3f%n", 1000, pq1000, ll1000);
+        System.out.printf("%-11d %-12.3f %-12.3f%n", 2000, pq2000, ll2000);
+        System.out.printf("%-11d %-12.3f %-12.3f%n", 5000, pq5000, ll5000);
     }
 
 

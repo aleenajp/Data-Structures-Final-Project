@@ -31,7 +31,7 @@ public class SampleData {
 
     /** Creates one random patient for the hospital system*/
     public static Patient randomPatient(Random r) {
-        
+
         // this Creates a ID such as P0001, P0002, ETC
         String id = String.format("P%04d", nextNumber++);
 
@@ -44,7 +44,7 @@ public class SampleData {
         // Picks a random symptom from the symptoms list
         String symptoms = SYMPTOMS[r.nextInt(SYMPTOMS.length)];
 
-        //creates and returns the new patient 
+        //creates and returns the new patient
         return new Patient(id, name, severity, symptoms);
     }
 
@@ -62,7 +62,7 @@ public class SampleData {
             return patients;
         }
 
-        //Repeats until the requested number of patients is created 
+        //Repeats until the requested number of patients is created
         for(int i = 0; i< count; i++){
 
             //this gives each emergency patient a unique ID
@@ -72,7 +72,7 @@ public class SampleData {
             String name = NAMES [r.nextInt (NAMES.length)];
 
             //Emergency patients have severity 4 or 5
-            // Picks a random symptom 
+            // Picks a random symptom
             int severity = 4 + r.nextInt(2);
             String symptoms = SYMPTOMS[r.nextInt(SYMPTOMS.length)];
 
@@ -83,8 +83,8 @@ public class SampleData {
         // this will return the list of emergency patients
         return patients;
     }
-    
-    // EXTRA CREDIT: Imports patients from a CSV file 
+
+    // EXTRA CREDIT: Imports patients from a CSV file
     // CSV columns: id,name,severity, symptoms
     public static List<Patient> importPatientsFromCSV(String fileName){
 
@@ -96,7 +96,7 @@ public class SampleData {
             String line;
 
             //this line skip the first line because it contains the column names.
-            reader.readLine();
+            //reader.readLine();
 
             // Reads the file one line at a time until there are no more lines
             while((line = reader.readLine()) !=null) {
@@ -150,4 +150,3 @@ public class SampleData {
     }
 }
 
-        

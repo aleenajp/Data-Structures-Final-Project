@@ -211,13 +211,11 @@ public class HospitalSystem {
         }
     }
 
-    /**
-     * Feature 5: Treatment session.
-     * Ask for N, treat the next N patients, then print a session report:
-     * each patient treated (use toReportString), the average wait,
-     * and the severities seen.
-     */
     private static void treatmentSession(HospitalQueue hq) {
+        if(hq.waitingSize() == 0) {
+            System.out.println("There are no patients who need to be treated.");
+            return;
+        }
 
         Scanner input = new Scanner(System.in);
         int dischargeNum = 0;
@@ -225,23 +223,26 @@ public class HospitalSystem {
             try {
                 System.out.println("Please enter the number of patients to treat: ");
                 dischargeNum = Integer.parseInt(SC.nextLine().trim());
-                if (dischargeNum >= 0) break;
-                System.out.println("Please enter a positive number! ");
+                if (dischargeNum > 0 && dischargeNum <= hq.waitingSize()) {
+                    break;
+                }
+                if (dischargeNum < 0) {
+                    System.out.println("Please enter a positive number! ");
+                } else {
+                    System.out.println("Please enter a number below " + hq.waitingSize());
+                }
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number! ");
             }
         }
 
-        if(hq.waitingSize() == 0) {
-            System.out.println("There are no patients who need to be treated.");
-            return;
-        }
+
 
         System.out.println("Session summary");
         System.out.println("---------------");
+
         System.out.println("Number of treated patients: " + dischargeNum);
         long avgWait = 0;
-        //Treats next five patients
         for (int j = 0; j < dischargeNum; j++) {
             hq.treatNext();
         }

@@ -65,6 +65,7 @@ public class HospitalSystem {
                 case "13" -> loadState(hq);
                 case "14" -> benchmark();
                 case "15" -> importCsv(hq);
+                case "16" -> emergencySurge(hq);
                 case "0" -> running = false;
                 default -> System.out.println("Invalid choice. Try again.");
             }
@@ -89,6 +90,7 @@ public class HospitalSystem {
         System.out.println("13) Load system state");
         System.out.println("14) Run benchmark comparison");
         System.out.println("15) Import a CSV file");
+        System.out.println("16) Simulate an emergency surge of patients");
         System.out.println(" 0) Exit");
         System.out.print("Choose: ");
     }
@@ -230,10 +232,10 @@ public class HospitalSystem {
             }
         }
 
-         if(hq.waitingSize() == 0) {
-             System.out.println("There are no patients who need to be treated.");
-             return;
-         }
+        if(hq.waitingSize() == 0) {
+            System.out.println("There are no patients who need to be treated.");
+            return;
+        }
 
         System.out.println("Session summary");
         System.out.println("---------------");
@@ -512,7 +514,9 @@ public class HospitalSystem {
             }
         }
     }
-
+    
+    
+    //importing sample patients from an CSV
     private static void importCsv(HospitalQueue hq){
         System.out.print("Enter CSV file name to import (ex: patients.csv): ");
         String fileName = SC.nextLine().trim();
@@ -529,5 +533,23 @@ public class HospitalSystem {
         System.out.println("Successfully registered " + addedCount + " new patients from " + fileName + " into the queue.");
     }
 
-    // EXTRA CREDIT (optional): JavaFX interface showing the queue
+    
+    //simulate an emergency surge to produce more patients (using method from SampleData).
+    private static void emergencySurge(HospitalQueue hq) {
+        int count = 0;
+        while (true) {
+            System.out.print("Number of surge patients to add: ");
+            try {
+                count = Integer.parseInt(SC.nextLine().trim());
+                if (count > 0) break;
+                System.out.println("Please enter a number greater than 0.");
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+            }
+        }
+
+        List<Patient> surgePatients = SampleData.emergencySurge(new Random(), count);
+
+        System.out.println("Emergency surge complete: registered " + surgePatients.size() + " patients.");
+    }
 }
